@@ -11,3 +11,32 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ingestion_state {
+  processing
+  success
+  success_partial
+  failure
+}
+
+model ingestion_inbox {
+  id            Int                      @id @default(autoincrement())
+  date_start    DateTime                 @default(now()) @db.Timestamptz(3)
+  date_end      DateTime?                @db.Timestamptz(3)
+  source        String
+  source_link   String?
+  state         ingestion_state          @default(processing)
+  success_count Int                      @default(0)
+  failure_count Int                      @default(0)
+  errors        ingestion_inbox_errors[]
+}
+
+model ingestion_inbox_errors {
+  id           Int             @id @default(autoincrement())
+  ingestion_id Int
+  ingestion    ingestion_inbox @relation(fields: [ingestion_id], references: [id], onDelete: Restrict)
+  record       Json?
+  errors       Json
+
+  @@index([ingestion_id])
+}

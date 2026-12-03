@@ -1,6 +1,6 @@
-import Fastify from 'fastify';
+import fastify from 'fastify';
 
-const server = Fastify({ logger: true });
+const server = fastify({ logger: true });
 
 server.get('/health', async () => ({ status: 'ok' }));
 
