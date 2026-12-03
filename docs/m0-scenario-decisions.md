@@ -33,7 +33,7 @@ A fictional bookstore imports book editions from Open Library into its catalog. 
 - `state`, with `processing`, `success`, `success_partial`, and `failure`.
 - Counts for records processed successfully and records that failed. Exact column names remain open.
 
-`ingestion_inbox_errors` contains one error with an incremental numeric `id`, an `ingestion_id` referring to the execution, a nullable `record` JSON object, `message`, and `stack_trace`. When present, `record` contains the source record's `id`, its complete `content`, and `content_hash`. A nullable record allows an error affecting the whole execution.
+`ingestion_inbox_errors` groups the problems for a failed record in one row. It has an incremental numeric `id`, an `ingestion_id` referring to the execution, a nullable `record` JSON object, and an `errors` JSON array. Each error in the array contains a `message` and may contain a `stack_trace`. When present, `record` contains the source record's `id`, complete `content`, and `content_hash`. A nullable record allows an error affecting the whole execution. Count failed records per execution by distinct `record.id`; execution-level errors do not count as failed records.
 
 The error table name and fields describe the proposed initial structure. The concurrency mechanism and the exact representation of errors remain open.
 
