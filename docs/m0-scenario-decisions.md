@@ -1,6 +1,6 @@
 # M0 scenario decisions
 
-Status: in progress. These decisions describe the planned scenario; no functionality has been implemented or verified.
+Status: in progress. Decisions below describe the target scenario; the implementation and verification notes record current progress.
 
 ## Scenario
 
@@ -55,7 +55,7 @@ Date conversion will be chosen per field. For example, preserve `publish_date` a
 
 ## Backend technology decisions
 
-pnpm is the chosen package manager. Fastify is the chosen backend framework. Prisma is the chosen tool for database access and migrations. These choices have not yet been implemented.
+pnpm is the chosen package manager. A minimal Fastify server and Prisma schema and migrations have been created; the loader uses Prisma to access PostgreSQL.
 
 ## Local PostgreSQL verification
 
@@ -63,9 +63,19 @@ PostgreSQL runs locally through Docker Compose using the `postgres:17` image and
 
 The Docker client, server, and Compose were available. A SQL query reported PostgreSQL 17.12. A test row remained available after the container was recreated, and the test table was subsequently removed.
 
+## Worker implementation and verification
+
+The Open Library worker can run once with `pnpm worker:import_open_library:run` or stay running with `pnpm worker:import_open_library:schedule`. The scheduler targets noon in the `WORKER_TIMEZONE` timezone, provided as `America/Sao_Paulo` in `.env.example`. It discovers editions through paginated API requests. `page_size` and `max_records` in `ingestion_props` control the page size and per-run limit. Every run starts at offset zero; it does not persist a pagination checkpoint. Open Library requests that complete bulk imports use monthly data dumps.
+
+A real run fetched and saved the example edition, work, and author with both author relationships. A subsequent run succeeded again. A database advisory lock rejected an overlapping run. An invalid edition key produced a failed execution and error record. These runs created records in the local database. The fencing test verifies that a superseded generation cannot write and that a new generation waits for an in-flight guarded transaction. Scheduled execution at noon has not been verified.
+
 ## Open decisions
 
 - Define a concrete sample load and how the failure is reproduced.
 - Refine the proposed loader tables and define how the Copilot reads them.
 - Define hash inputs and versioning, and the duplicate rules appropriate to this integration.
 - Complete and document the reproducible local setup required for M0, including remaining project dependencies.
+
+## Worker concurrency
+
+The worker uses `DatabaseUtils.with_operation_lock` to hold an advisory lock and claim a monotonic generation in `operation_fences` through the same database session. Each worker database write locks and validates that generation in its transaction. A newer owner waits for an in-flight guarded transaction to finish and prevents the earlier generation from committing later guarded writes. HTTP calls run outside database transactions. Run `pnpm test` against the configured local PostgreSQL to verify fencing; the test creates and removes records with a unique test source.
