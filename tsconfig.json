@@ -17,7 +17,8 @@
     "exactOptionalPropertyTypes": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force"
+    "moduleDetection": "force",
+    "rewriteRelativeImportExtensions": true
   },
   "include": [
     "src/**/*.ts"

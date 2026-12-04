@@ -5,7 +5,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -166,4 +166,9 @@ model work_authors {
 
   @@id([work_id, author_id])
   @@index([author_id])
+}
+
+model operation_fences {
+  resource_key String @id
+  generation   BigInt @default(0)
 }
