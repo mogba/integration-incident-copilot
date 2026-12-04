@@ -40,3 +40,130 @@ model ingestion_inbox_errors {
 
   @@index([ingestion_id])
 }
+
+model editions {
+  id                  Int               @id @default(autoincrement())
+  key                 String            @unique
+  title               String            @db.VarChar(32)
+  subtitle            String?
+  type                Json?
+  work_id             Int?
+  work                works?            @relation(fields: [work_id], references: [id], onDelete: Restrict)
+  authors             edition_authors[]
+  identifiers         Json?
+  isbn_10             Json?
+  isbn_13             Json?
+  lccn                Json?
+  ocaid               String?
+  oclc_numbers        Json?
+  local_id            Json?
+  covers              Json?
+  links               Json?
+  languages           Json?
+  translated_from     Json?
+  translation_of      String?
+  by_statement        String?
+  weight              String?
+  edition_name        String?
+  number_of_pages     Int?
+  pagination          String?
+  physical_dimensions String?
+  physical_format     String?
+  copyright_date      String?
+  publish_country     String?
+  publish_date        String?
+  publish_places      Json?
+  publishers          Json?
+  contributions       Json?
+  dewey_decimal_class Json?
+  genres              Json?
+  lc_classifications  Json?
+  other_titles        Json?
+  series              Json?
+  source_records      Json?
+  subjects            Json?
+  work_titles         Json?
+  table_of_contents   Json?
+  description         Json?
+  first_sentence      Json?
+  notes               Json?
+  classifications     Json?
+  revision            Int?
+  latest_revision     Int?
+  created             Json?
+  created_at          DateTime?         @db.Timestamptz(3)
+  last_modified       Json?
+  last_modified_at    DateTime?         @db.Timestamptz(3)
+}
+
+model authors {
+  id               Int               @id @default(autoincrement())
+  key              String            @unique
+  name             String
+  type             Json?
+  alternate_names  Json?
+  bio              Json?
+  birth_date       String?
+  death_date       String?
+  date             String?
+  entity_type      String?
+  fuller_name      String?
+  personal_name    String?
+  title            String?
+  photos           Json?
+  links            Json?
+  remote_ids       Json?
+  revision         Int?
+  latest_revision  Int?
+  created          Json?
+  created_at       DateTime?         @db.Timestamptz(3)
+  last_modified    Json?
+  last_modified_at DateTime?         @db.Timestamptz(3)
+  editions         edition_authors[]
+  works            work_authors[]
+}
+
+model works {
+  id                 Int            @id @default(autoincrement())
+  key                String         @unique
+  title              String
+  subtitle           String?
+  type               Json?
+  covers             Json?
+  links              Json?
+  lc_classifications Json?
+  subjects           Json?
+  first_publish_date String?
+  description        Json?
+  notes              Json?
+  revision           Int?
+  latest_revision    Int?
+  created            Json?
+  created_at         DateTime?      @db.Timestamptz(3)
+  last_modified      Json?
+  last_modified_at   DateTime?      @db.Timestamptz(3)
+  editions           editions[]
+  authors            work_authors[]
+}
+
+model edition_authors {
+  edition_id Int
+  author_id  Int
+  edition    editions @relation(fields: [edition_id], references: [id], onDelete: Restrict)
+  author     authors  @relation(fields: [author_id], references: [id], onDelete: Restrict)
+
+  @@id([edition_id, author_id])
+  @@index([author_id])
+}
+
+model work_authors {
+  work_id   Int
+  author_id Int
+  role      String?
+  as        String?
+  work      works   @relation(fields: [work_id], references: [id], onDelete: Restrict)
+  author    authors @relation(fields: [author_id], references: [id], onDelete: Restrict)
+
+  @@id([work_id, author_id])
+  @@index([author_id])
+}
