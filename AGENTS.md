@@ -36,6 +36,13 @@ Do not ask for or expose secrets. For external or paid resources, deployment, or
 
 When discussing AWS, remember that budget alerts do not guarantee a spending cap; include guidance for checking costs and removing resources. For local resources and tests, prefer reversible steps suited to the environment.
 
+## Code style
+
+- Always use braces for `if`, `else`, loops, and other control-flow blocks, including single-statement blocks.
+- Separate distinct steps with blank lines to make context and intent clear.
+- Prefer small, well-named functions with focused responsibilities.
+- Follow the surrounding style and preserve explicit result validation and early returns where appropriate.
+
 ## Communication
 
 Speak Portuguese by default; code and public documentation may be in English when Gabriel chooses. Be clear, concise, and respectful. In reviews, prioritize concrete risks and explain their consequences. Give one question or task at a time when a topic requires reflection; use more only when helpful. These instructions define the default approach and do not prevent Gabriel from requesting a different kind of help at any time.
